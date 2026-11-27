@@ -1,0 +1,175 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .section-box {
+        background: #ffffff;
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+    }
+
+    .section-box h3 {
+        font-size: 24px;
+        color: #343a40;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+    }
+
+    .attendance-form {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0,123,255,0.25);
+    }
+
+    .form-actions {
+        grid-column: span 2;
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .save-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .save-btn:hover {
+        background: #0056b3;
+    }
+
+    @media(max-width: 600px) {
+        .attendance-form {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="section-box">
+
+    <h3>Add Attendance</h3>
+
+    <form method="POST"
+          action="{% url 'add_attendance' %}"
+          class="attendance-form">
+
+        {% csrf_token %}
+
+        <!-- Attendance ID -->
+        <div class="form-group">
+            <label>Attendance ID</label>
+            <input type="text"
+                   name="attendance_id"
+                   placeholder="Enter Attendance ID"
+                   required>
+        </div>
+
+        <!-- Employee -->
+        <div class="form-group">
+            <label>Employee</label>
+
+            <select name="employee" required>
+                <option value="">Select Employee</option>
+
+                {% for emp in employees %}
+                    <option value="{{ emp.employee_id }}">
+                        {{ emp.first_name }} {{ emp.last_name }}
+                        ({{ emp.employee_id }})
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date"
+                   name="date"
+                   required>
+        </div>
+
+        <!-- Check In -->
+        <div class="form-group">
+            <label>Check In</label>
+            <input type="time"
+                   name="check_in"
+                   required>
+        </div>
+
+        <!-- Check Out -->
+        <div class="form-group">
+            <label>Check Out</label>
+            <input type="time"
+                   name="check_out"
+                   required>
+        </div>
+
+        <!-- Status -->
+        <div class="form-group">
+            <label>Status</label>
+
+            <select name="status" required>
+                <option value="">Select Status</option>
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="leave">Leave</option>
+                <option value="half_day">Half Day</option>
+            </select>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+            <button type="submit" class="save-btn">
+                Save Attendance
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

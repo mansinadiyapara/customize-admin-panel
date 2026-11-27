@@ -1,0 +1,201 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .subuser-card {
+        width: 80%;
+        margin-bottom: 300px;
+        margin-left: 260px;
+        margin-top: 50px;
+    }
+
+    .subuser-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .subuser-search {
+        width: 280px;
+        max-width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        outline: none;
+        margin-left:750px;
+    }
+
+    .subuser-search:focus {
+        border-color: #007bff;
+    }
+
+    .subuser-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        direction: ltr;
+    }
+
+    .subuser-table {
+        width: 100%;
+        min-width: 900px;
+        white-space: nowrap;
+    }
+
+    .subuser-table th {
+        background: #343a40;
+        color: white;
+        padding: 13px;
+        vertical-align: middle;
+    }
+
+    .subuser-table td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+    .subuser-table tbody tr:hover {
+        background: #f2f7ff;
+    }
+
+    .subuser-status {
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .active-status {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .inactive-status {
+        background: #f8d7da;
+        color: #721c24;
+    }
+</style>
+
+<div class="content">
+
+    <div class="card subuser-card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+                <i class="fas fa-users"></i>
+                All Subusers
+            </h3>
+
+            <input type="text"
+                   class="subuser-search"
+                   id="subuserSearch"
+                   placeholder="Search Subuser...">
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="subuser-table-wrapper" id="subuserTableWrapper">
+
+                <table class="table table-bordered table-hover subuser-table"
+                       id="subuserTable">
+
+                    <thead>
+                        <tr>
+                            <th>Sr. No.</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone Number</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in subusers %}
+
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ user.first_name }}</td>
+                            <td>{{ user.last_name }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.phone_number|default:"-" }}</td>
+
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="subuser-status active-status">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="subuser-status inactive-status">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="text-center p-4">
+                                <i class="fas fa-user-slash"></i>
+                                No subusers found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer">
+            <strong>Total Subusers:</strong> {{ subusers|length }}
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Start table from the first column
+    const wrapper = document.getElementById("subuserTableWrapper");
+    wrapper.scrollLeft = 0;
+
+    // Subuser search
+    const search = document.getElementById("subuserSearch");
+
+    search.addEventListener("input", function () {
+
+        const value = this.value.toLowerCase();
+
+        document.querySelectorAll("#subuserTable tbody tr").forEach(row => {
+
+            if (row.cells.length === 1) return;
+
+            row.style.display = row.innerText.toLowerCase().includes(value)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

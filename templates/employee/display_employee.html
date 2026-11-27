@@ -1,0 +1,204 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .employee-card {
+        width: 80%;
+        margin-bottom: 300px;
+        margin-left: 260px;
+        margin-top:50px;
+    }
+
+    .employee-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .employee-search {
+        width: 280px;
+        max-width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        outline: none;
+        margin-left:700px;
+    }
+
+    .employee-search:focus {
+        border-color: #007bff;
+    }
+
+    .employee-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        direction: ltr;
+    }
+
+    .employee-table {
+        width: 100%;
+        min-width: 1400px;
+        white-space: nowrap;
+    }
+
+    .employee-table th {
+        background: #343a40;
+        color: white;
+        padding: 13px;
+        vertical-align: middle;
+    }
+
+    .employee-table td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+    .employee-table tbody tr:hover {
+        background: #f2f7ff;
+    }
+
+    .employee-status {
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .active-status {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .inactive-status {
+        background: #f8d7da;
+        color: #721c24;
+    }
+</style>
+
+<div class="content">
+
+    <div class="card employee-card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+                <i class="fas fa-users"></i>
+                All Employees
+            </h3>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="employee-table-wrapper" id="employeeTableWrapper">
+
+                <table class="table table-bordered table-hover employee-table"
+                       id="employeeTable">
+
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Date of Birth</th>
+                            <th>Joining Date</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Salary</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for emp in employees %}
+
+                        <tr>
+                            <td>{{ emp.employee_id }}</td>
+                            <td>{{ emp.first_name }}</td>
+                            <td>{{ emp.last_name }}</td>
+                            <td>{{ emp.email }}</td>
+                            <td>{{ emp.phone }}</td>
+                            <td>{{ emp.date_of_birth|date:"d-m-Y" }}</td>
+                            <td>{{ emp.joining_date|date:"d-m-Y" }}</td>
+                            <td>{{ emp.department.department_name }}</td>
+                            <td>{{ emp.designation }}</td>
+                            <td>{{ emp.salary|floatformat:2 }}</td>
+
+                            <td>
+                                {% if emp.status == 'active' %}
+                                    <span class="employee-status active-status">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="employee-status inactive-status">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="11" class="text-center p-4">
+                                <i class="fas fa-user-slash"></i>
+                                No employees found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer">
+            <strong>Total Employees:</strong> {{ employees|length }}
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Start table from the first column
+    const wrapper = document.getElementById("employeeTableWrapper");
+    wrapper.scrollLeft = 0;
+
+    // Employee search
+    const search = document.getElementById("employeeSearch");
+
+    search.addEventListener("input", function () {
+
+        const value = this.value.toLowerCase();
+
+        document.querySelectorAll("#employeeTable tbody tr").forEach(row => {
+
+            if (row.cells.length === 1) return;
+
+            row.style.display = row.innerText.toLowerCase().includes(value)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

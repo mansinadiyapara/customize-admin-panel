@@ -1,0 +1,257 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .project-card {
+        width: 80%;
+        margin-bottom: 300px;
+        margin-left: 260px;
+        margin-top:50px;
+    }
+
+    .project-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .project-search {
+        width: 280px;
+        max-width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        outline: none;
+        margin-left:770px;
+    }
+
+    .project-search:focus {
+        border-color: #007bff;
+    }
+
+    .project-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        direction: ltr;
+    }
+
+    .project-table {
+        width: 100%;
+        min-width: 1300px;
+        white-space: nowrap;
+    }
+
+    .project-table th {
+        background: #343a40;
+        color: white;
+        padding: 13px;
+        vertical-align: middle;
+    }
+
+    .project-table td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+    .project-table tbody tr:hover {
+        background: #f2f7ff;
+    }
+
+    .project-status {
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .active-status {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .completed-status {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .pending-status {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .on-hold-status {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .employee-list {
+        white-space: normal;
+        min-width: 180px;
+        line-height: 1.8;
+    }
+</style>
+
+<div class="content">
+
+    <div class="card project-card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+                <i class="fas fa-project-diagram"></i>
+                All Projects
+            </h3>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="project-table-wrapper" id="projectTableWrapper">
+
+                <table class="table table-bordered table-hover project-table"
+                       id="projectTable">
+
+                    <thead>
+                        <tr>
+                            <th>Project ID</th>
+                            <th>Project Name</th>
+                            <th>Description</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Project Manager</th>
+                            <th>Assigned Employees</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for project in projects %}
+
+                        <tr>
+                            <td>{{ project.project_id }}</td>
+
+                            <td>{{ project.project_name }}</td>
+
+                            <td>{{ project.description }}</td>
+
+                            <td>
+                                {{ project.start_date|date:"d-m-Y" }}
+                            </td>
+
+                            <td>
+                                {{ project.end_date|date:"d-m-Y" }}
+                            </td>
+
+                            <td>
+                                {% if project.status == 'active' %}
+                                    <span class="project-status active-status">
+                                        Active
+                                    </span>
+
+                                {% elif project.status == 'completed' %}
+                                    <span class="project-status completed-status">
+                                        Completed
+                                    </span>
+
+                                {% elif project.status == 'pending' %}
+                                    <span class="project-status pending-status">
+                                        Pending
+                                    </span>
+
+                                {% else %}
+                                    <span class="project-status on-hold-status">
+                                        {{ project.status|title }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if project.manager %}
+                                    {{ project.manager.first_name }}
+                                    {{ project.manager.last_name }}
+                                {% else %}
+                                    Not Assigned
+                                {% endif %}
+                            </td>
+
+                            <td class="employee-list">
+                                {% for employee in project.employees.all %}
+
+                                    {{ forloop.counter }}.
+                                    {{ employee.first_name }}
+                                    {{ employee.last_name }}
+                                    <br>
+
+                                {% empty %}
+
+                                    No Employees Assigned
+
+                                {% endfor %}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="text-center p-4">
+                                <i class="fas fa-folder-open"></i>
+                                No projects found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer">
+            <strong>Total Projects:</strong> {{ projects|length }}
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Start table from the first column
+    const wrapper = document.getElementById("projectTableWrapper");
+    wrapper.scrollLeft = 0;
+
+    // Project search
+    const search = document.getElementById("projectSearch");
+
+    search.addEventListener("input", function () {
+
+        const value = this.value.toLowerCase();
+
+        document.querySelectorAll("#projectTable tbody tr").forEach(row => {
+
+            if (row.cells.length === 1) return;
+
+            row.style.display = row.innerText.toLowerCase().includes(value)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

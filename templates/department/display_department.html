@@ -1,0 +1,225 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .department-card {
+        background: #ffffff;
+        width: 80%;
+        margin: 30px auto;
+        border-radius: 8px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+        overflow: hidden;
+        margin-left:280px;
+        margin-bottom:290px;
+        margin-top:50px;
+    }
+
+    .department-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 20px 25px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .department-header h3 {
+        font-size: 23px;
+        color: #343a40;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .department-search {
+        width: 280px;
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        outline: none;
+    }
+
+    .department-search:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0,123,255,0.25);
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .department-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .department-table thead {
+        background: #343a40;
+        color: #ffffff;
+    }
+
+    .department-table th {
+        padding: 14px 15px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .department-table td {
+        padding: 13px 15px;
+        font-size: 14px;
+        color: #495057;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .department-table tbody tr:hover {
+        background: #f2f7ff;
+    }
+
+    .department-manager {
+        font-weight: 500;
+        color: #007bff;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 25px !important;
+        color: #888 !important;
+    }
+
+    .department-footer {
+        padding: 15px 25px;
+        color: #6c757d;
+        font-size: 14px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    @media(max-width: 600px) {
+        .department-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .department-search {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="department-card">
+
+    <!-- Header -->
+    <div class="department-header">
+
+        <h3>
+            <i class="fas fa-building"></i>
+            All Departments
+        </h3>
+
+    </div>
+
+    <!-- Department Table -->
+    <div class="table-responsive">
+
+        <table class="department-table" id="departmentTable">
+
+            <thead>
+                <tr>
+                    <th>Department ID</th>
+                    <th>Department Name</th>
+                    <th>Description</th>
+                    <th>Department Manager</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for department in departments %}
+
+                <tr>
+
+                    <td>{{ department.department_id }}</td>
+
+                    <td>{{ department.department_name }}</td>
+
+                    <td>{{ department.description }}</td>
+
+                    <td>
+                        {% if department.manager %}
+                            <span class="department-manager">
+                                {{ department.manager.first_name }}
+                                {{ department.manager.last_name }}
+                            </span>
+                        {% else %}
+                            <span class="text-muted">
+                                Not Assigned
+                            </span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="empty-message">
+                        <i class="fas fa-building"></i>
+                        No departments found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="department-footer">
+        <strong>Total Departments:</strong>
+        {{ departments|length }}
+    </div>
+
+</div>
+
+<!-- Search Functionality -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("departmentSearch");
+
+    search.addEventListener("input", function () {
+
+        let searchValue = this.value.toLowerCase();
+
+        let rows = document.querySelectorAll(
+            "#departmentTable tbody tr"
+        );
+
+        rows.forEach(function (row) {
+
+            if (row.cells.length === 1) return;
+
+            let rowText = row.innerText.toLowerCase();
+
+            row.style.display = rowText.includes(searchValue)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

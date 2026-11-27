@@ -1,0 +1,221 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .section-box {
+        background: #ffffff;
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+    }
+
+    .section-box h3 {
+        font-size: 24px;
+        color: #343a40;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+    }
+
+    .task-form {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0,123,255,0.25);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .full-width {
+        grid-column: span 2;
+    }
+
+    .form-actions {
+        grid-column: span 2;
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .save-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .save-btn:hover {
+        background: #0056b3;
+    }
+
+    @media(max-width: 600px) {
+        .task-form {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width,
+        .form-actions {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="section-box">
+
+    <h3>Update Task</h3>
+
+    <form method="POST"
+          action="{% url 'update_task' %}"
+          class="task-form">
+
+        {% csrf_token %}
+
+        <!-- Task ID -->
+        <div class="form-group">
+            <label>Task ID</label>
+            <input type="text"
+                   name="task_id"
+                   placeholder="Enter Task ID"
+                   required>
+        </div>
+
+        <!-- Title -->
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text"
+                   name="title"
+                   placeholder="Enter Task Title"
+                   required>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group full-width">
+            <label>Description</label>
+            <textarea name="description"
+                      placeholder="Enter Task Description"
+                      required></textarea>
+        </div>
+
+        <!-- Assigned Employee -->
+        <div class="form-group">
+            <label>Assigned To</label>
+
+            <select name="assigned_to">
+                <option value="">Select Employee (Optional)</option>
+
+                {% for emp in employees %}
+                    <option value="{{ emp.employee_id }}">
+                        {{ emp.first_name }} {{ emp.last_name }}
+                        ({{ emp.employee_id }})
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <!-- Project -->
+        <div class="form-group">
+            <label>Project</label>
+
+            <select name="project" required>
+                <option value="">Select Project</option>
+
+                {% for project in projects %}
+                    <option value="{{ project.project_id }}">
+                        {{ project.project_name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <!-- Start Date -->
+        <div class="form-group">
+            <label>Start Date</label>
+            <input type="date"
+                   name="start_date"
+                   required>
+        </div>
+
+        <!-- Due Date -->
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date"
+                   name="due_date"
+                   required>
+        </div>
+
+        <!-- Priority -->
+        <div class="form-group">
+            <label>Priority</label>
+
+            <select name="priority" required>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div class="form-group">
+            <label>Status</label>
+
+            <select name="status" required>
+                <option value="pending">Pending</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+            <button type="submit" class="save-btn">
+                Update Task
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

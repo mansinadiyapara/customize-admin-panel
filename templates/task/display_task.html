@@ -1,0 +1,258 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .task-card {
+        width: 82%;
+        margin-bottom: 300px;
+        margin-left: 260px;
+        margin-top:50px;
+    }
+
+    .task-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .task-search {
+        width: 280px;
+        max-width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        outline: none;
+        margin-left:850px;
+    }
+
+    .task-search:focus {
+        border-color: #007bff;
+    }
+
+    .task-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        direction: ltr;
+    }
+
+    .task-table {
+        width: 100%;
+        min-width: 1200px;
+        white-space: nowrap;
+    }
+
+    .task-table th {
+        background: #343a40;
+        color: white;
+        padding: 13px;
+        vertical-align: middle;
+    }
+
+    .task-table td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+    .task-table tbody tr:hover {
+        background: #f2f7ff;
+    }
+
+    .task-status,
+    .task-priority {
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    /* Status styles */
+    .pending-status {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .progress-status {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .completed-status {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    /* Priority styles */
+    .low-priority {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .medium-priority {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .high-priority {
+        background: #f8d7da;
+        color: #721c24;
+    }
+</style>
+
+<div class="content">
+
+    <div class="card task-card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+                <i class="fas fa-tasks"></i>
+                All Tasks
+            </h3>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="task-table-wrapper" id="taskTableWrapper">
+
+                <table class="table table-bordered table-hover task-table"
+                       id="taskTable">
+
+                    <thead>
+                        <tr>
+                            <th>Task ID</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Assigned To</th>
+                            <th>Project</th>
+                            <th>Start Date</th>
+                            <th>Due Date</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for task in tasks %}
+
+                        <tr>
+                            <td>{{ task.task_id }}</td>
+
+                            <td>{{ task.title }}</td>
+
+                            <td>{{ task.description }}</td>
+
+                            <td>
+                                {% if task.assigned_to %}
+                                    {{ task.assigned_to.first_name }}
+                                    {{ task.assigned_to.last_name }}
+                                {% else %}
+                                    Not Assigned
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ task.project.project_name }}
+                            </td>
+
+                            <td>{{ task.start_date|date:"d-m-Y" }}</td>
+
+                            <td>{{ task.due_date|date:"d-m-Y" }}</td>
+
+                            <td>
+                                {% if task.priority == 'low' %}
+                                    <span class="task-priority low-priority">
+                                        Low
+                                    </span>
+                                {% elif task.priority == 'medium' %}
+                                    <span class="task-priority medium-priority">
+                                        Medium
+                                    </span>
+                                {% else %}
+                                    <span class="task-priority high-priority">
+                                        High
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if task.status == 'pending' %}
+                                    <span class="task-status pending-status">
+                                        Pending
+                                    </span>
+                                {% elif task.status == 'in_progress' %}
+                                    <span class="task-status progress-status">
+                                        In Progress
+                                    </span>
+                                {% else %}
+                                    <span class="task-status completed-status">
+                                        Completed
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="text-center p-4">
+                                <i class="fas fa-clipboard-list"></i>
+                                No tasks found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer">
+            <strong>Total Tasks:</strong> {{ tasks|length }}
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Start table from the first column
+    const wrapper = document.getElementById("taskTableWrapper");
+    wrapper.scrollLeft = 0;
+
+    // Task search
+    const search = document.getElementById("taskSearch");
+
+    search.addEventListener("input", function () {
+
+        const value = this.value.toLowerCase();
+
+        document.querySelectorAll("#taskTable tbody tr").forEach(row => {
+
+            if (row.cells.length === 1) return;
+
+            row.style.display = row.innerText.toLowerCase().includes(value)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

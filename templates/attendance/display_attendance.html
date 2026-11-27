@@ -1,0 +1,275 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .attendance-card {
+        background: #ffffff;
+        width: 80%;
+        margin: 30px auto;
+        border-radius: 8px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+        overflow: hidden;
+        margin-left:280px;
+        margin-bottom:290px;
+        margin-top:50px;
+    }
+
+    .attendance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 20px 25px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .attendance-header h3 {
+        font-size: 23px;
+        color: #343a40;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .attendance-search {
+        width: 280px;
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        outline: none;
+    }
+
+    .attendance-search:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0,123,255,0.25);
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .attendance-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .attendance-table thead {
+        background: #343a40;
+        color: #ffffff;
+    }
+
+    .attendance-table th {
+        padding: 14px 15px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .attendance-table td {
+        padding: 13px 15px;
+        font-size: 14px;
+        color: #495057;
+        border-bottom: 1px solid #dee2e6;
+        white-space: nowrap;
+    }
+
+    .attendance-table tbody tr:hover {
+        background: #f2f7ff;
+    }
+
+    .attendance-status {
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .present-status {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .absent-status {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .leave-status {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .halfday-status {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 25px !important;
+        color: #888 !important;
+    }
+
+    .attendance-footer {
+        padding: 15px 25px;
+        color: #6c757d;
+        font-size: 14px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    @media(max-width: 600px) {
+        .attendance-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .attendance-search {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="attendance-card">
+
+    <!-- Header -->
+    <div class="attendance-header">
+
+        <h3>
+            <i class="fas fa-calendar-check"></i>
+            All Attendance
+        </h3>
+
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="table-responsive">
+
+        <table class="attendance-table" id="attendanceTable">
+
+            <thead>
+                <tr>
+                    <th>Attendance ID</th>
+                    <th>Employee Name</th>
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for att in attendance %}
+
+                <tr>
+
+                    <td>{{ att.attendance_id }}</td>
+
+                    <td>
+                        {{ att.employee.first_name }}
+                        {{ att.employee.last_name }}
+                    </td>
+
+                    <td>{{ att.date|date:"d-m-Y" }}</td>
+
+                    <td>{{ att.check_in|time:"h:i A" }}</td>
+
+                    <td>{{ att.check_out|time:"h:i A" }}</td>
+
+                    <td>
+
+                        {% if att.status == 'present' %}
+
+                            <span class="attendance-status present-status">
+                                Present
+                            </span>
+
+                        {% elif att.status == 'absent' %}
+
+                            <span class="attendance-status absent-status">
+                                Absent
+                            </span>
+
+                        {% elif att.status == 'leave' %}
+
+                            <span class="attendance-status leave-status">
+                                Leave
+                            </span>
+
+                        {% elif att.status == 'half_day' %}
+
+                            <span class="attendance-status halfday-status">
+                                Half Day
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty-message">
+                        <i class="fas fa-calendar-times"></i>
+                        No attendance found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="attendance-footer">
+        <strong>Total Attendance:</strong>
+        {{ attendance|length }}
+    </div>
+
+</div>
+
+<!-- Search Functionality -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("attendanceSearch");
+
+    search.addEventListener("input", function () {
+
+        let searchValue = this.value.toLowerCase();
+
+        let rows = document.querySelectorAll(
+            "#attendanceTable tbody tr"
+        );
+
+        rows.forEach(function (row) {
+
+            if (row.cells.length === 1) return;
+
+            let rowText = row.innerText.toLowerCase();
+
+            row.style.display = rowText.includes(searchValue)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

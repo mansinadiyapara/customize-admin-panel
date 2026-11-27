@@ -1,0 +1,173 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .section-box {
+        background: #ffffff;
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+    }
+
+    .section-box h3 {
+        font-size: 24px;
+        color: #343a40;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+    }
+
+    .subuser-form {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .form-group input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0,123,255,0.25);
+    }
+
+    .form-actions {
+        grid-column: span 2;
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .save-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .save-btn:hover {
+        background: #0056b3;
+    }
+
+    .alert {
+        padding: 12px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        background: #e9f2ff;
+        color: #24558a;
+    }
+
+    @media(max-width: 600px) {
+        .subuser-form {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="section-box">
+
+    <h3>Add Subuser</h3>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST"
+          action="{% url 'add_subuser' %}"
+          class="subuser-form">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>First Name</label>
+            <input type="text"
+                   name="first_name"
+                   placeholder="Enter First Name"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Last Name</label>
+            <input type="text"
+                   name="last_name"
+                   placeholder="Enter Last Name"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text"
+                   name="username"
+                   placeholder="Enter Username"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email"
+                   name="email"
+                   placeholder="Enter Email Address"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel"
+                   name="phone_number"
+                   placeholder="Enter Phone Number">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password"
+                   name="password"
+                   placeholder="Enter Password"
+                   required>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="save-btn">
+                Create Subuser
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

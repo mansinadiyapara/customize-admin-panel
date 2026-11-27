@@ -1,0 +1,229 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .section-box {
+        background: #ffffff;
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+    }
+
+    .section-box h3 {
+        font-size: 24px;
+        color: #343a40;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+    }
+
+    .project-form {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 14px;
+        outline: none;
+        font-family: Arial, sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0,123,255,0.25);
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .full-width {
+        grid-column: span 2;
+    }
+
+    .form-group select[multiple] {
+        min-height: 130px;
+        padding: 8px;
+    }
+
+    .form-hint {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 6px;
+    }
+
+    .form-actions {
+        grid-column: span 2;
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .save-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .save-btn:hover {
+        background: #0056b3;
+    }
+
+    @media(max-width: 600px) {
+        .section-box {
+            margin: 15px;
+            padding: 20px;
+        }
+
+        .project-form {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width,
+        .form-actions {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="section-box">
+
+    <h3>Add Project</h3>
+
+    <form method="POST"
+          action="{% url 'add_project' %}"
+          class="project-form">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Project ID</label>
+            <input
+                type="text"
+                name="project_id"
+                placeholder="Enter Project ID"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Project Name</label>
+            <input
+                type="text"
+                name="project_name"
+                placeholder="Enter Project Name"
+                required
+            >
+        </div>
+
+        <div class="form-group full-width">
+            <label>Description</label>
+            <textarea
+                name="description"
+                placeholder="Enter Project Description"
+                required
+            ></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Start Date</label>
+            <input
+                type="date"
+                name="start_date"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>End Date</label>
+            <input
+                type="date"
+                name="end_date"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status" required>
+                <option value="">Select Status</option>
+                <option value="planned">Planned</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Project Manager</label>
+            <select name="manager">
+                <option value="">Select Manager</option>
+
+                {% for emp in employees %}
+                    <option value="{{ emp.employee_id }}">
+                        {{ emp.first_name }} {{ emp.last_name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-group full-width">
+            <label>Assign Employees</label>
+
+            <select name="employees" multiple required>
+                {% for emp in employees %}
+                    <option value="{{ emp.employee_id }}">
+                        {{ emp.first_name }} {{ emp.last_name }}
+                        ({{ emp.employee_id }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <small class="form-hint">
+                Hold Ctrl (Windows) or Command (Mac) to select multiple employees.
+            </small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="save-btn">
+                <i class="fas fa-save"></i>
+                Save Project
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

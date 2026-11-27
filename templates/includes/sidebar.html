@@ -1,0 +1,245 @@
+ {% load static %}
+ 
+ <!-- Main Sidebar Container -->
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a href="index3.html" class="brand-link">
+      <img src="{% static 'dist/img/AdminLTELogo.png' %}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light"> ADMIN PANEL </span>
+    </a>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Sidebar user panel (optional) -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="info">
+          <a href="#" class="d-block">CUTOMIZED ADMIN PANEL</a>
+        </div>
+      </div>
+
+      <!-- Sidebar Menu -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          <!-- Add icons to the links using the .nav-icon class
+               with font-awesome or any other icon font library -->
+          <li class="nav-item menu-open">
+            <a href="/" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                Dashboard
+              </p>
+            </a>
+          </li>
+          
+          <!-- Employee -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-edit"></i>
+              <p>
+                Employee
+                <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/add_employee" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Add Employee</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/update_employee" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Update Employee</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/delete_employee" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Delete Employee</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/display_employee" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Display All Employee</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <!-- Department -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-edit"></i>
+              <p>
+                Department
+                <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/add_department" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Add Department</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/update_department" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Update Department</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/delete_department" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Delete Department</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/display_department" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Display All Department</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <!-- Attendance -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-edit"></i>
+              <p>
+                Attendance
+                <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/add_attendance" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Add Attendance</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/update_attendance" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Update Attendance</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/delete_attendance" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Delete Attendance</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/display_attendance" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Display All Attendance</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          {% if request.user.is_superadmin %}
+          <!-- Task -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-edit"></i>
+              <p>
+                Task
+                <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/add_task" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Add Task</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/update_task" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Update Task</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/delete_task" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Delete Task</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/display_task" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Display All Task</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <!-- Project -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-edit"></i>
+              <p>
+                Project
+                <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/add_project" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Add Project</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/update_project" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Update Project</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/delete_project" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Delete Project</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/display_project" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Display All Project</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <!-- Add SubUSer -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-edit"></i>
+              <p>
+                Subuser
+                <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/add_subuser" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Add Subuser</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/subuser_list" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>SubuSer List</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      <!-- /.sidebar-menu -->
+    </div>
+    <!-- /.sidebar -->
+  </aside>
