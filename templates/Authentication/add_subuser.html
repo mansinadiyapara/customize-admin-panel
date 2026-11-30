@@ -14,6 +14,32 @@
         box-shadow: 0 3px 12px rgba(0,0,0,0.10);
     }
 
+    .permission-section {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 15px;
+    }
+
+    .permission-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .permission-item:hover {
+        background: #f5f8fc;
+    }
+
+    .permission-item input {
+        width: 17px;
+        height: 17px;
+    }
+
     .section-box h3 {
         font-size: 24px;
         color: #343a40;
@@ -160,11 +186,42 @@
                    required>
         </div>
 
+        <h3>Assign Permissions</h3>
+
+        <div class="permission-section">
+
+            {% for permission in permissions %}
+
+                <label class="permission-item">
+
+                    <input
+                        type="checkbox"
+                        name="permissions"
+                        value="{{ permission.id }}"
+                    >
+
+                    <span>
+                        {{ permission.content_type.app_label }}
+                        -
+                        {{ permission.name }}
+                    </span>
+
+                </label>
+
+            {% empty %}
+
+                <p>No permissions available.</p>
+
+            {% endfor %}
+
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="save-btn">
                 Create Subuser
             </button>
         </div>
+        
 
     </form>
 

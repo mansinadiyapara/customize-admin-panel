@@ -1,0 +1,73 @@
+<style>
+    .user-tree {
+    list-style: none;
+    padding-left: 30px;
+    border-left: 2px solid #dce3ed;
+    
+}
+
+.user-tree li {
+    margin: 20px 0;
+    position: relative;
+}
+
+.user-node {
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 10px;
+    padding: 15px;
+    max-width: 350px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+
+.user-node strong {
+    display: block;
+    color: #253858;
+}
+
+.user-node small {
+    display: block;
+    color: #777;
+    margin: 5px 0;
+}
+
+.user-node a {
+    color: #2878d0;
+    text-decoration: none;
+}
+</style>
+<body style="margin-left:500px;">
+<ul class="user-tree">
+
+    {% for user in users %}
+
+        <li>
+
+            <div class="user-node">
+
+                <strong>
+                    {{ user.full_name }}
+                </strong>
+
+                <small>
+                    {{ user.email }}
+                </small>
+
+                <a href="{% url 'add_subuser' %}">
+                    Add Child
+                </a>
+
+            </div>
+
+            {% if user.children.exists %}
+
+                {% include "Authentication/user_tree.html" with users=user.children.all %}
+
+            {% endif %}
+
+        </li>
+
+    {% endfor %}
+
+</ul>
+</body>

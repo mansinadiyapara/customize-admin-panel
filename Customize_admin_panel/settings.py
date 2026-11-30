@@ -23,9 +23,11 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY')
+# SECRET_KEY = 'django-insecure-m3zddi8#i!e_h&56#^z)g^h#h1ddnq_uhdy!40kh)&d6$5j*@('
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
+# DEBUG=True
 
 ALLOWED_HOSTS = []
 

@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 class Employee(models.Model):
     STATUS_CHOICES = [
@@ -22,6 +23,14 @@ class Employee(models.Model):
     salary = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active')
 
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='employee_records'
+    )
+
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.employee_id})"
 
@@ -38,6 +47,14 @@ class Department(models.Model):
         related_name='managed_departments'
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='department_records'
+    )
 
     def __str__(self):
         return f"{self.department_name} ({self.department_id})"
@@ -61,6 +78,14 @@ class Attendance(models.Model):
     check_in = models.TimeField(null=True, blank=True)
     check_out = models.TimeField(null=True, blank=True)
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='present')
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='attendance_records'
+    )
 
     class Meta:
         unique_together = ('employee', 'date')
@@ -102,6 +127,14 @@ class Task(models.Model):
     priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='medium')
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='pending')
 
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='task_records'
+    )
+
     def __str__(self):
         return f"{self.title} ({self.task_id})"
 
@@ -130,6 +163,14 @@ class Project(models.Model):
         'Employee',
         blank=True,
         related_name='assigned_projects'
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='project_records'
     )
 
     def __str__(self):

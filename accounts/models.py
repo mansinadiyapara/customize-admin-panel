@@ -44,7 +44,6 @@ class MyAccountManager(BaseUserManager):
             user.save(using=self._db)
             return user
 
-
 class Account(AbstractBaseUser, PermissionsMixin):
 
     first_name = models.CharField(max_length=50)
@@ -52,6 +51,15 @@ class Account(AbstractBaseUser, PermissionsMixin):
     username = models.CharField(max_length=50, unique=True)
     email = models.EmailField(max_length=100, unique=True)
     phone_number = models.CharField(max_length=50, blank=True)
+
+    # Parent-child relationship
+    parent = models.ForeignKey(
+        'self',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='children'
+    )
 
     date_joined = models.DateTimeField(auto_now_add=True)
     last_login = models.DateTimeField(blank=True, null=True)
@@ -66,6 +74,12 @@ class Account(AbstractBaseUser, PermissionsMixin):
 
     objects = MyAccountManager()
 
+    class Meta:
+        permissions = [
+            ('can_create_subusers', 'Can create subusers'),
+            ('can_view_user_tree', 'Can view user hierarchy'),
+        ]
+
     def full_name(self):
         return f'{self.first_name} {self.last_name}'
 
@@ -77,7 +91,6 @@ class Account(AbstractBaseUser, PermissionsMixin):
 
     def has_module_perms(self, app_label):
         return self.is_superadmin or super().has_module_perms(app_label)
-
 
 class UserProfile(models.Model):
 

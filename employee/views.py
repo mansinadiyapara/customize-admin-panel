@@ -5,15 +5,16 @@ from accounts.models import Account
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login as auth_login, logout
 from django.views.decorators.http import require_POST
+from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 
-from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.core.mail import send_mail
 from django.urls import reverse
-from django.contrib import messages
 from django.conf import settings
 
 User = get_user_model()
@@ -112,8 +113,9 @@ def custom_login(request):
 @login_required(login_url='custom_login')
 def dashboard(request):
 
-    if request.user.is_superadmin:
+    user = request.user
 
+    if user.is_superadmin:
         employees = Employee.objects.all()
         departments = Department.objects.all()
         attendance = Attendance.objects.all()
@@ -122,14 +124,26 @@ def dashboard(request):
 
     else:
 
-        # Apply subuser-specific filtering here.
-        # Example, if Employee has a created_by field:
-        # employees = Employee.objects.filter(created_by=request.user)
-        employees = Employee.objects.all()
-        departments = Department.objects.all()
+        employees = Employee.objects.none()
+        departments = Department.objects.none()
         attendance = Attendance.objects.none()
         tasks = Task.objects.none()
         projects = Project.objects.none()
+
+        if user.has_perm('your_app.view_employee'):
+            employees = Employee.objects.filter(created_by=user)
+
+        if user.has_perm('your_app.view_department'):
+            departments = Department.objects.filter(created_by=user)
+
+        if user.has_perm('your_app.view_attendance'):
+            attendance = Attendance.objects.filter(created_by=user)
+
+        if user.has_perm('your_app.view_task'):
+            tasks = Task.objects.filter(created_by=user)
+
+        if user.has_perm('your_app.view_project'):
+            projects = Project.objects.filter(created_by=user)
 
     context = {
         'departments': departments,
@@ -151,22 +165,53 @@ def custom_logout(request):
 
     return redirect('custom_login')
 
+
 @login_required(login_url='custom_login')
 def add_subuser(request):
 
-    # Only superadmin can create subusers
-    if not request.user.is_superadmin:
+    # Check permission
+    if not request.user.is_superadmin and not request.user.has_perm(
+        'accounts.can_create_subusers'
+    ):
         messages.error(request, "You are not authorized.")
         return redirect('dashboard')
 
+    # Get permissions available to the parent
+    if request.user.is_superadmin:
+        available_permissions = Permission.objects.select_related(
+            'content_type'
+        ).all()
+    else:
+        allowed_permissions = request.user.get_all_permissions()
+
+        available_permissions = Permission.objects.select_related(
+            'content_type'
+        ).filter(
+            content_type__app_label__in=[
+                p.split('.', 1)[0] for p in allowed_permissions
+            ]
+        )
+
+        available_permissions = [
+            p for p in available_permissions
+            if f"{p.content_type.app_label}.{p.codename}"
+            in allowed_permissions
+        ]
+
     if request.method == 'POST':
 
-        first_name = request.POST.get('first_name')
-        last_name = request.POST.get('last_name')
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        phone_number = request.POST.get('phone_number')
-        password = request.POST.get('password')
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        phone_number = request.POST.get('phone_number', '').strip()
+        password = request.POST.get('password', '')
+
+        selected_ids = request.POST.getlist('permissions')
+
+        if not all([first_name, last_name, username, email, password]):
+            messages.error(request, "Please fill all required fields.")
+            return redirect('add_subuser')
 
         if Account.objects.filter(email=email).exists():
             messages.error(request, "Email already exists.")
@@ -176,36 +221,72 @@ def add_subuser(request):
             messages.error(request, "Username already exists.")
             return redirect('add_subuser')
 
-        user = Account.objects.create_user(
-            first_name=first_name,
-            last_name=last_name,
-            username=username,
-            email=email,
-            password=password
+        # Validate selected permissions against available permissions
+        available_ids = {
+            str(permission.id)
+            for permission in available_permissions
+        }
+
+        if not set(selected_ids).issubset(available_ids):
+            messages.error(
+                request,
+                "You cannot assign permissions you do not possess."
+            )
+            return redirect('add_subuser')
+
+        selected_permissions = Permission.objects.filter(
+            id__in=selected_ids
         )
 
-        user.phone_number = phone_number
-        user.is_admin = False
-        user.is_staff = False
-        user.is_superadmin = False
-        user.is_superuser = False
-        user.save()
+        with transaction.atomic():
 
-        messages.success(request, "Subuser created successfully!")
+            user = Account.objects.create_user(
+                first_name=first_name,
+                last_name=last_name,
+                username=username,
+                email=email,
+                password=password
+            )
+
+            user.parent = request.user
+            user.phone_number = phone_number
+            user.is_admin = False
+            user.is_staff = False
+            user.is_superadmin = False
+            user.is_superuser = False
+            user.save()
+
+            # Assign selected permissions only
+            user.user_permissions.set(selected_permissions)
+
+        messages.success(
+            request,
+            "Subuser created with selected permissions!"
+        )
+
         return redirect('subuser_list')
 
-    return render(request, 'Authentication/add_subuser.html')
+    return render(
+        request,
+        'Authentication/add_subuser.html',
+        {
+            'permissions': available_permissions
+        }
+    )
+
+
 
 @login_required(login_url='custom_login')
 def subuser_list(request):
-
-    if not request.user.is_superadmin:
-        return redirect('dashboard')
-
-    subusers = Account.objects.filter(
-        is_superadmin=False,
-        is_superuser=False
-    )
+    if request.user.is_superadmin:
+        subusers = Account.objects.filter(
+            is_superadmin=False,
+            is_superuser=False
+        ).select_related('parent').order_by('-date_joined')
+    else:
+        subusers = Account.objects.filter(
+            parent=request.user
+        ).select_related('parent').order_by('-date_joined')
 
     return render(
         request,
